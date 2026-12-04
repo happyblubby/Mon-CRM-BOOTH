@@ -76,8 +76,8 @@ p{margin:0}
 .dark .badge{background:rgba(255,255,255,.12);color:#fffdf6}
 
 /* mode switch */
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:999px;background:rgba(255,253,246,.7);box-shadow:inset 0 0 0 1px var(--line)}
-.mode button{height:44px;border-radius:999px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--muted)}
+.mode{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:5px;border-radius:999px;background:rgba(255,253,246,.7);box-shadow:inset 0 0 0 1px var(--line)}
+.mode button{height:44px;border-radius:999px;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--muted)}
 .mode button svg{width:17px;height:17px}
 .mode button.on{background:var(--ink);color:#fffdf6}
 .mode.locked{opacity:.6}
@@ -530,6 +530,46 @@ const LIB = {
   cardioB:{name:"Cardio ludique sans gilet",note:"~15 min",kind:"time",load:"none",pose:"walk",lo:15,hi:15,
     acts:["Vélo","Rameur","Natation","Corde à sauter"],
     tips:"Intensité modérée, pour le plaisir et la récupération.",muscles:"Cardio"},
+  /* Maison / voyage : poids du corps + sac à dos chargé */
+  pushdecl:{name:"Pompes pieds surélevés",note:"Pieds sur une chaise ou un lit",load:"lest",step:2.5,unitW:"sac / gilet (kg)",pose:"pushupbw",
+    tips:"Corps gainé, descente en 3 s jusqu'à frôler le sol, poussée explosive. Trop facile : ajoute un sac à dos chargé ou ralentis encore la descente.",muscles:"Haut des pectoraux · Épaules · Triceps"},
+  invrow:{name:"Rowing inversé sous une table",note:"Table solide, ou serviette autour d'une porte fermée",load:"lest",step:2.5,unitW:"sac / gilet (kg)",pose:"invrow",
+    tips:"Vérifie que la table ne bascule pas. Corps droit, tirer la poitrine vers le bord, 1 s de pause, descente lente. Plus dur : pieds surélevés.",muscles:"Grand dorsal · Rhomboïdes · Biceps"},
+  chairdips:{name:"Dips entre deux chaises",note:"Ou sur le bord d'un lit",load:"lest",step:2.5,unitW:"sac (kg)",pose:"dips",
+    tips:"Chaises stables contre un mur. Descendre jusqu'à 90° de coude, épaules basses, remonter sans à-coup.",muscles:"Triceps · Bas des pectoraux"},
+  superman:{name:"Y-T-W au sol",note:"Allongé sur le ventre",load:"bw",step:0,pose:"reardelt",
+    tips:"Bras en Y, puis en T, puis en W : 1 répétition = les 3 positions. Pouces vers le plafond, 2 s en haut, omoplates serrées.",muscles:"Arrière d'épaule · Trapèzes moyens · Posture"},
+  bwbulg:{name:"Split squat bulgare",note:"Pied arrière sur une chaise, sac à dos",load:"lest",step:2.5,per:"jambe",unitW:"sac (kg)",pose:"bulgarian",
+    tips:"Descente en 3 s jusqu'à frôler le sol avec le genou arrière, pousser par le talon avant. Le meilleur exercice de jambes sans matériel.",muscles:"Quadriceps · Fessiers · Stabilité"},
+  sacrdl:{name:"Soulevé de terre une jambe",note:"Sac à dos en main",load:"lest",step:2.5,per:"jambe",unitW:"sac (kg)",pose:"rdldb",
+    tips:"Genou d'appui légèrement fléchi, bascule le buste en poussant la hanche et la jambe libre en arrière, dos plat, remonte en serrant le fessier.",muscles:"Ischio-jambiers · Fessiers · Équilibre"},
+  plankbw:{name:"Gainage planche",note:"Avec sac sur le dos si facile",load:"lest",step:2.5,unit:"s",unitW:"sac (kg)",pose:"plankbw",
+    tips:"Coudes sous les épaules, fessiers et abdos serrés, bassin neutre.",muscles:"Sangle abdominale · Gainage"},
+  jumpsquat:{name:"Squats sautés",note:"Réception silencieuse",load:"bw",step:0,pose:"airsquat",
+    tips:"Descente contrôlée, saut explosif, réception souple sur l'avant du pied puis talons. Arrête dès que la réception devient lourde.",muscles:"Quadriceps · Fessiers · Explosivité"},
+  bridge1:{name:"Pont fessier une jambe",note:"Épaules au sol ou sur le canapé",load:"bw",step:0,per:"jambe",pose:"bridge",
+    tips:"Pousser par le talon, hanches alignées en haut, 2 s de contraction, descente lente.",muscles:"Fessiers · Ischio-jambiers"},
+  pikepush:{name:"Pompes piquées",note:"Fesses en l'air, pieds surélevés si facile",load:"bw",step:0,pose:"pushupbw",
+    tips:"Corps en V inversé, descendre la tête entre les mains, coudes vers l'arrière. Plus dur : pieds sur une chaise.",muscles:"Deltoïdes · Triceps"},
+  diamond:{name:"Pompes diamant",note:"Mains rapprochées",load:"lest",step:2.5,unitW:"sac (kg)",pose:"pushupbw",
+    tips:"Pouces et index qui se touchent sous la poitrine, coudes le long du corps, descente en 3 s.",muscles:"Triceps · Pectoraux"},
+  sackcurl:{name:"Curl avec sac à dos",note:"Sac chargé tenu par les sangles",load:"lest",step:1,unitW:"sac (kg)",pose:"curl",
+    tips:"Coudes collés, aucune impulsion, descente en 3 s. Remplis le sac avec des bouteilles d'eau ou des livres.",muscles:"Biceps · Avant-bras"},
+  walklunge:{name:"Fentes marchées",note:"Sac à dos chargé",load:"lest",step:2.5,per:"jambe",unitW:"sac (kg)",pose:"lunge",
+    tips:"Grands pas, genou arrière qui frôle le sol, buste droit. Dans un couloir ou en aller-retour.",muscles:"Quadriceps · Fessiers"},
+  calfbw:{name:"Mollets une jambe",note:"Sur une marche",load:"bw",step:0,per:"jambe",pose:"calf",
+    tips:"Talon sous la marche en bas, 1 s sur la pointe en haut, sans rebond. Tiens-toi au mur.",muscles:"Mollets"},
+  sideplank:{name:"Planche latérale",note:"Sur l'avant-bras",load:"bw",step:0,unit:"s",per:"côté",pose:"plankbw",
+    tips:"Corps aligné de la tête aux pieds, hanche haute, abdos serrés.",muscles:"Obliques · Gainage"},
+  sackcarry:{name:"Port du sac lourd",note:"Sac chargé sur le ventre ou en main",load:"lest",step:2.5,unit:"m",unitW:"sac (kg)",pose:"suitcase",
+    tips:"Le sac le plus lourd possible, buste droit, pas courts. Change de main à chaque longueur si tu le portes d'un côté.",muscles:"Trapèzes · Préhension · Gainage"},
+  emomC:{name:"Finisher poids du corps",note:"EMOM 8 minutes",kind:"emom",load:"none",pose:"pushupbw",mins:8,
+    odd:{t:"10 pompes",s:"Strictes, corps gainé.",pose:"pushupbw"},
+    even:{t:"12 squats sautés",s:"Réception silencieuse.",pose:"airsquat"},
+    tips:"Minutes impaires : 10 pompes. Minutes paires : 12 squats sautés. Repos le reste de la minute.",muscles:"Pectoraux · Jambes · Cardio"},
+  cardioC:{name:"Cardio voyage",note:"15–20 min · sans course",kind:"time",load:"none",pose:"walk",lo:15,hi:20,
+    acts:["Escaliers","Marche rapide","Corde à sauter","Vélo d'hôtel","Natation"],
+    tips:"Escaliers de l'hôtel, marche rapide en côte, corde à sauter modérée. Intensité où tu peux parler en phrases courtes.",muscles:"Cardio"},
   cardioAM:{name:"Cardio doux du matin",note:"20–30 min · séance 2",kind:"time",load:"none",pose:"walk",lo:20,hi:30,
     acts:["Marche inclinée","Vélo","Rameur","Natation"],
     tips:"Intensité basse : respiration par le nez si possible. Au moins 6 h avant ou après ta séance de musculation.",muscles:"Cardio · Récupération"},
@@ -599,6 +639,16 @@ const PLAN={
         blocks:[[s("ohpseat","main"),s("facepull","iso",{lo:15,hi:15})],[s("latraise","iso"),s("curl","iso"),s("pushdown","iso")],[s("cardioB","cardio")]]},
     j4:{title:"Bas du corps",sub:"Transport modéré",pose:"farmer",warm:"warmB",obj:"Chaîne postérieure contrôlée, fentes et transport à charge modérée.",
         blocks:[[s("rdldb","main")],[s("splitstat","acc"),s("calf","iso",{lo:12,hi:20})],[s("farmer","carry",{lo:30,hi:30}),s("sled","carry",{lo:20,hi:20})]]}
+  },
+  C:{
+    j1:{title:"Dos + Pectoraux",sub:"Maison · poids du corps",pose:"pushupbw",warm:"warmH",obj:"Pompes et rowing inversé en superset, dips sur chaises, puis un finisher. Un sac à dos chargé remplace les disques.",
+        blocks:[[s("pushdecl","main"),s("invrow","main")],[s("chairdips","acc"),s("superman","iso",{lo:8,hi:12})],[s("emomC","fin")]]},
+    j2:{title:"Bas du corps",sub:"Maison · unilatéral",pose:"bulgarian",warm:"warmB",obj:"Le travail sur une jambe rend le poids du corps très exigeant : bulgare, soulevé de terre une jambe, sauts et gainage.",
+        blocks:[[s("bwbulg","main")],[s("sacrdl","acc"),s("plankbw","core")],[s("jumpsquat","acc",{lo:8,hi:12}),s("bridge1","iso")]]},
+    j3:{title:"Épaules + Bras",sub:"Maison · cardio voyage",pose:"pushupbw",warm:"warmH",obj:"Pompes piquées pour les épaules, bras au sac à dos, puis 15 à 20 min de cardio sans course.",
+        blocks:[[s("pikepush","main"),s("superman","iso",{lo:8,hi:12})],[s("diamond","acc"),s("sackcurl","iso")],[s("cardioC","cardio")]]},
+    j4:{title:"Bas du corps",sub:"Maison · transport",pose:"lunge",warm:"warmB",obj:"Fentes chargées, mollets, gainage latéral et port du sac lourd pour garder la tolérance aux charges.",
+        blocks:[[s("walklunge","main")],[s("calfbw","iso",{lo:15,hi:25}),s("sideplank","core")],[s("sackcarry","carry")]]}
   },
   cd:{title:"Cardio doux",sub:"Ludique · sans course",pose:"walk",recovery:true,obj:"30 à 45 min d'activité douce ou ludique pour l'endurance et la récupération, sans course à pied.",
       blocks:[[s("cardio","cardio")]]},
@@ -771,6 +821,15 @@ const POSES = {
   rdldb:{props:[{k:"db",at:"h1",big:1}],hl:["l"],
     A:{an:"foot",at:[100,G],t:180,a1:[0,0],l1:[8,-6]},
     B:{an:"foot",at:[100,G],t:104,a1:[0,0],l1:[30,-8]}},
+  invrow:{props:[{k:"path",d:"M28 54 H100 M34 54 V148 M94 54 V148"}],hl:["a","t"],
+    A:{an:"foot",at:[160,146],t:-115,a1:[-180,180],l1:[65,65],toe:0},
+    B:{an:"foot",at:[160,146],t:-125,a1:[-118,148],l1:[55,55],toe:0}},
+  plankbw:{props:[],hl:["t"],cyc:"breath",
+    A:{an:"foot",at:[40,141],t:100,a1:[0,90],l1:[-80,-80],toe:30},
+    B:{an:"foot",at:[40,141],t:101.5,a1:[0,90],l1:[-78.5,-78.5],toe:30}},
+  bridge:{props:[],hl:["l"],
+    A:{an:"foot",at:[140,G],t:252,a1:[70,80],l1:[118,0]},
+    B:{an:"foot",at:[140,G],t:268,a1:[80,90],l1:[90,0]}},
   pushupbw:{props:[],hl:["a","t"],
     A:{an:"foot",at:[40,141],t:114,a1:[0,0],l1:[-66,-66],toe:30},
     B:{an:"foot",at:[40,141],t:98,a1:[-70,70],l1:[-82,-82],toe:30}},
@@ -900,6 +959,7 @@ const IC = {
   pulse:I('<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
   wave:I('<path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0M2 18c2-3 4-3 6 0s4 3 6 0 4-3 6 0M2 6c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/>'),
   wand:I('<path d="M15 4V2M15 10V8M11 6h2M17 6h2M3 21l12-12M19 13v2M18 14h2"/>'),
+  home:I('<path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/>'),
   arrow:I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   x:I('<path d="M18 6 6 18M6 6l12 12"/>'), left:I('<path d="m15 18-6-6 6-6"/>'), right:I('<path d="m9 18 6-6-6-6"/>'),
   check:I('<path d="M20 6 9 17l-5-5"/>'), play:I('<path d="M7 4v16l13-8z" fill="currentColor"/>'), pause:I('<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>'),
@@ -965,6 +1025,7 @@ function pushProfile(){ if(!DB) return; clearTimeout(profTimer); profTimer=setTi
 async function removeDoc(list,id){ S[list]=S[list].filter(x=>x.id!==id); saveS(); if(DB){ try{ await DB.doc(id).delete(); }catch(e){} } }
 function setProfile(patch){ Object.assign(S.profile,patch,{updatedAt:Date.now()}); saveS(); pushProfile(); }
 function updateSyncBadge(){ const el=document.getElementById("syncb"); if(el) el.outerHTML=syncBadge(); }
+const MODE_LBL={A:"avec gilet",B:"sans gilet",C:"maison / voyage"};
 const syncBadge=()=>`<span id="syncb" class="badge sync ${syncOn?"on":""}"><i></i>${syncOn?"Synchronisé":"Sur cet appareil"}</span>`;
 
 /* ------------------------------------------------------------------ */
@@ -993,6 +1054,7 @@ function presc(slot,w,mode){
   if(!ph) return {};
   const out={...ph,...slot.o};
   if(mode==="B"&&slot.role==="main") out.sets=Math.max(3,out.sets-1);
+  if(mode==="C"&&(slot.role==="main"||slot.role==="acc")&&!slot.o.lo){ out.lo=Math.max(out.lo,8); out.hi=Math.max(out.hi,out.lo+4); out.rest=Math.min(out.rest,90); }
   if(isDeload(w)) out.sets=Math.max(2,Math.round(out.sets*.6));
   return out;
 }
@@ -1113,7 +1175,7 @@ function startLoad(e){
   const u=uWord(e), bw=+S.profile.bw||0, ph=phaseOf(WEEK), vest=parseFloat(ph.vest)||5, step=e.bar?2.5:(e.step||2.5), real=S.weights.length>0;
   if(e.load==="bw") return {w:null,r:e.hi,up:false,msg:`Première fois : vise ${range(e)} propres, descente en 3 s.`};
   if(e.load==="lest"){ const vestEx=["plankv","lungev","pushup"].includes(e.id);
-    return {w:vestEx?vest:0,r:e.hi,up:false,msg:vestEx?`Charge de départ : gilet à ${fmt(vest)} kg (phase ${ph.name}). Monte de 2,5 kg quand tu tiens le haut de la fourchette partout.`:`Charge de départ : sans lest. Ajoute le gilet (${ph.vest}) quand tu fais ${e.sets} × ${e.hi} stricts.`}; }
+    return {w:vestEx?vest:0,r:e.hi,up:false,msg:vestEx?`Charge de départ : gilet à ${fmt(vest)} kg (phase ${ph.name}). Monte de 2,5 kg quand tu tiens le haut de la fourchette partout.`:`Charge de départ : sans lest. ${MODE==="C"?"Ajoute du poids dans le sac":"Ajoute le gilet ("+ph.vest+")"} quand tu fais ${e.sets} × ${e.hi} stricts.`}; }
   const base=START[e.id]||(e.custom&&START[origOf(e.id)]); 
   if(!base||!bw) return {w:null,r:e.hi,up:false,msg:`Première fois : choisis une charge que tu tiens ${e.hi} ${u} proprement, avec 2 à 3 répétitions en réserve.`};
   const f=PHASE_LOAD[ph.n]||1, per=e.unitW&&/haltère|main|côté/.test(e.unitW)?" par "+e.unitW.split("/ ")[1]:"";
@@ -1181,6 +1243,7 @@ function modeSwitch(){
   return `<div class="mode ${lock?"locked":""}" role="group" aria-label="Mode d'entraînement">
     <button class="${MODE==="A"?"on":""}" data-a="mode" data-v="A" ${lock?"disabled":""}>${IC.vest} Avec gilet</button>
     <button class="${MODE==="B"?"on":""}" data-a="mode" data-v="B" ${lock?"disabled":""}>${IC.feather} Sans gilet</button>
+    <button class="${MODE==="C"?"on":""}" data-a="mode" data-v="C" ${lock?"disabled":""}>${IC.home} Maison</button>
   </div>`;
 }
 let pick=todayId();
@@ -1197,6 +1260,7 @@ function banners(){
   const wi=weekIndex();
   if(wi<1) h+=`<div class="banner">${IC.flag}<div><b>Le plan démarre ${frDate(planStart())}</b>Tu peux déjà t'entraîner : les séances suivent la semaine 1. Change la date dans Objectifs.</div></div>`;
   else if(wi>52) h+=`<div class="banner">${IC.flag}<div><b>Les 52 semaines sont terminées</b>Refais les tests, puis relance un cycle depuis Objectifs.</div></div>`;
+  if(MODE==="C"&&!W) h+=`<div class="banner">${IC.home}<div><b>Mode maison / voyage</b>Matériel : ton poids du corps, un sac à dos chargé (bouteilles d'eau, livres), une chaise et une table solides. Ajoute le gilet si tu l'as. Progression : plus de répétitions, puis plus de poids dans le sac ou une variante plus dure.</div></div>`;
   if(isDeload(WEEK)&&MODE==="A"&&!W) h+=`<div class="banner warn">${IC.feather}<div><b>${WT_LABEL[weekType(WEEK)]}</b>Séries réduites d'environ 40 %. Le mode Sans gilet est conseillé cette semaine.<br><button class="btn pri" data-a="mode" data-v="B">Passer en Sans gilet</button></div></div>`;
   else if(isTest(WEEK)) h+=`<div class="banner">${IC.target}<div><b>Semaine de tests</b>Mesure tes tests de référence (tractions, pompes, gainage, marche lestée, rameur) dans l'onglet Progrès.</div></div>`;
   return h;
@@ -1239,7 +1303,7 @@ function viewHome(){
     </header>
     ${modeSwitch()}
     ${banners()}
-    <div class="sec-h"><h2>Ta séance</h2>${pick!==tid?`<button class="badge" data-a="pick" data-day="${tid||""}">Revenir à aujourd'hui</button>`:`<span class="muted">${MODE==="A"?"mode Avec gilet":"mode Sans gilet"}</span>`}</div>
+    <div class="sec-h"><h2>Ta séance</h2>${pick!==tid?`<button class="badge" data-a="pick" data-day="${tid||""}">Revenir à aujourd'hui</button>`:`<span class="muted">mode ${MODE_LBL[MODE]}</span>`}</div>
     ${dayPicker(pick,false)}
     <div class="duo">${tileA}${tileB}</div>
     ${(()=>{ const adv=weightAdvice(), last=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1).pop(), today=isoDate(new Date()); return `<a class="pillrow" href="#progres" style="text-decoration:none">${IC.scale}<span class="sp">${last&&last.date===today?"Pesé aujourd'hui : "+fmt(last.kg)+" kg"+(adv.rate!=null?" · "+(adv.rate>=0?"+":"")+fmt(Math.round(adv.rate*100)/100)+" kg/sem.":""):"Pesée du jour"+(last?" · dernière : "+fmt(last.kg)+" kg":"")}${S.profile.wTarget?" → "+fmt(S.profile.wTarget)+" kg":""}</span>${IC.arrow}</a>`; })()}
@@ -1366,7 +1430,7 @@ function viewProgress(){
   const recHtml=recs.length?recs.map(({e,b,l})=>`<div class="rec"><div class="nm">${e.name}</div><div class="bv num">${fmt(b.w)}<small style="font-size:12px;color:var(--muted);font-family:var(--f-body)"> kg × ${b.r}</small></div><div class="ls">Dernière : ${setsTxt(l.sets,e)}</div><div class="ls" style="text-align:right">${e.load==="lest"?"lest":""}</div></div>`).join(""):`<div class="empty"><b>Aucun record pour l'instant</b>Tes meilleures charges par exercice s'afficheront ici.</div>`;
   const hist=ss.slice().reverse().slice(0,30).map(x=>{ const d=new Date(x.date), dy=DAY[x.dayId];
     return `<div class="hist"><div class="dt"><b class="num">${d.getDate()}</b><small>${d.toLocaleDateString("fr-FR",{month:"short"})}</small></div>
-      <div style="min-width:0"><div style="font-weight:600">${dy?(dy.n?"J"+dy.n+" · ":"")+dy.title:"Séance"}${x.mode&&dy&&dy.n?` <span class="muted" style="font-weight:500">· ${x.mode==="A"?"gilet":"sans gilet"}</span>`:""}</div><div class="muted num" style="font-size:12.5px">${mmss(x.dur||0)} · ${x.sets||0} séries${x.tonnage?" · "+fmt(x.tonnage)+" kg":""}${x.activity?" · "+x.activity:""}${x.manual?" · validée sans chrono":""}</div></div>
+      <div style="min-width:0"><div style="font-weight:600">${dy?(dy.n?"J"+dy.n+" · ":"")+dy.title:"Séance"}${x.mode&&dy&&dy.n?` <span class="muted" style="font-weight:500">· ${MODE_LBL[x.mode]||""}</span>`:""}</div><div class="muted num" style="font-size:12.5px">${mmss(x.dur||0)} · ${x.sets||0} séries${x.tonnage?" · "+fmt(x.tonnage)+" kg":""}${x.activity?" · "+x.activity:""}${x.manual?" · validée sans chrono":""}</div></div>
       <button class="del" data-a="del" data-list="sessions" data-id="${x.id}">Supprimer</button></div>`; }).join("");
   return `<div class="wrap stack">
     <header class="hdr"><div><div class="logo">magav<span class="spark">${SPARK}</span></div><h1 style="margin-top:18px">Tes <span class="hl">progrès</span></h1></div><div style="padding-top:6px">${syncBadge()}</div></header>
@@ -1492,7 +1556,7 @@ function renderWorkout(){
   el.innerHTML=`
     <div class="wk-top">
       <button class="ib" data-a="wk-close" aria-label="Quitter la séance">${IC.x}</button>
-      <div class="wk-clock"><b class="num" data-clock="elapsed">${mmss((Date.now()-W.start)/1000)}</b><small>${!d.n?d.title:"J"+d.n+" · "+(W.mode==="A"?"avec gilet":"sans gilet")}</small></div>
+      <div class="wk-clock"><b class="num" data-clock="elapsed">${mmss((Date.now()-W.start)/1000)}</b><small>${!d.n?d.title:"J"+d.n+" · "+MODE_LBL[W.mode]}</small></div>
       <button class="ib" data-a="sound" aria-label="Son">${S.profile.sound?IC.vol:IC.mute}</button>
     </div>
     <div class="wk-prog">${prog}</div>
@@ -1714,7 +1778,7 @@ async function askSwap(){
   SWAP.why=($("#swap-why")||{}).value||SWAP.why||""; SWAP.busy=true; SWAP.err=null; SWAP.ctl=new AbortController(); renderSwap();
   const others=d.ex.filter(x=>x!==k&&!EX[x].kind).map(x=>EX[x].name).join(", ");
   const prompt=`Tu es le préparateur physique d'une application de préparation aux tests d'entrée Magav (forces spéciales) : hypertrophie fonctionnelle, densité musculaire, conditionnement tactique, sans course à pied et sans soulevé de terre barre droite (utiliser la Trap Bar).
-Séance : "${d.title} — ${d.sub}" en mode ${MODE==="A"?"Avec gilet lesté":"Sans gilet (fatigue / récupération)"}, phase "${phaseOf(WEEK).name}".
+Séance : "${d.title} — ${d.sub}" en mode ${MODE==="A"?"Avec gilet lesté":MODE==="B"?"Sans gilet (fatigue / récupération)":"Maison / voyage (poids du corps, sac à dos chargé, chaise, table ; pas de machines ni de barre)"}, phase "${phaseOf(WEEK).name}".
 L'utilisateur veut remplacer "${e.name}" (${e.note} ; ${range(e)}${e.per?" par "+e.per:""} ; muscles : ${e.muscles}).
 Raison : ${SWAP.why||"non précisée"}.
 Matériel : salle complète (barres, Trap Bar, haltères, poulies, bancs, kettlebells, traîneau possible) + gilet lesté.
