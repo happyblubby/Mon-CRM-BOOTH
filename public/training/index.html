@@ -927,7 +927,7 @@ const store = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const LS="dep.data.v1", LSW="magav.workout.v1";
-const DEF_PROFILE={bw:80,maint:2700,goals:{},swaps:{},custom:{},sound:true,mode:"A",start:null,checkin:null,updatedAt:0};
+const DEF_PROFILE={wTarget:80,pace:"steady",bw:80,maint:2700,goals:{},swaps:{},custom:{},sound:true,mode:"A",start:null,checkin:null,updatedAt:0};
 let S=store.get(LS,null)||{profile:{...DEF_PROFILE},sessions:[],tests:[]};
 S.profile=Object.assign({...DEF_PROFILE},S.profile||{});
 S.sessions=Array.isArray(S.sessions)?S.sessions:[];
@@ -1025,14 +1025,32 @@ function bonusRole(e){ return e.kind==="emom"?"fin":e.kind==="time"?"cardio":e.u
 function bonusPresc(id){ const e=EX[id]; const role=bonusRole(e); return {...presc({role,o:{}},WEEK,MODE),role}; }
 /* Poids corporel */
 function weightWeeks(){ const g={}; S.weights.forEach(x=>{ const k=isoDate(monday(new Date(x.date+"T12:00:00"))); (g[k]=g[k]||[]).push(x.kg); }); return Object.keys(g).sort().map(k=>({wk:k,avg:g[k].reduce((a,b)=>a+b,0)/g[k].length,n:g[k].length})); }
+const PACES={clean:{label:"Propre",kgw:.25,kcal:[250,350],note:"≈ 2/3 de muscle, très peu de gras"},steady:{label:"Soutenu",kgw:.35,kcal:[350,450],note:"bon compromis vitesse / qualité"},fast:{label:"Rapide",kgw:.5,kcal:[500,600],note:"plus rapide, ~1 kg de gras sur 2"}};
+const pace=()=>PACES[S.profile.pace]||PACES.steady;
+function weightRate(){ const ws=weightWeeks(); if(ws.length<3) return null; const a=ws[ws.length-1], b=ws[ws.length-3]; return (a.avg-b.avg)/2; }
 function weightAdvice(){
-  const ws=weightWeeks();
-  if(ws.length<3) return {kind:"info",msg:"Pèse-toi 3 matins par semaine, à jeun, après les toilettes. Le conseil calories s'affiche après 3 semaines de pesées.",pct:null};
-  const a=ws[ws.length-1], b=ws[ws.length-3], pct=((a.avg-b.avg)/2)/b.avg*100;
+  const r=weightRate(), pc=pace();
+  if(r===null) return {kind:"info",msg:`Pèse-toi 3 matins par semaine, à jeun, après les toilettes. Rythme visé : +${fmt(pc.kgw)} kg par semaine (${pc.label.toLowerCase()}). Le conseil calories s'affiche après 3 semaines de pesées.`,pct:null,rate:null};
+  const bw=weightWeeks().slice(-1)[0].avg, pct=r/bw*100, rs=(r>=0?"+":"")+fmt(Math.round(r*100)/100)+" kg";
   const recent=S.profile.adjDate&&(Date.now()-new Date(S.profile.adjDate))<14*864e5;
-  if(pct<.1) return {kind:"low",pct,adj:recent?0:150,msg:`Tu prends ${fmt(Math.round(pct*100)/100)} % par semaine : trop peu pour gagner de l'épaisseur. Ajoute 150 kcal par jour (une collation : yaourt grec + flocons d'avoine).`};
-  if(pct>.6) return {kind:"high",pct,adj:recent?0:-150,msg:`Tu prends ${fmt(Math.round(pct*100)/100)} % par semaine : un peu trop vite, une partie risque d'être du gras. Enlève 100 à 150 kcal par jour.`};
-  return {kind:"ok",pct,msg:`+${fmt(Math.round(pct*100)/100)} % par semaine : bon rythme pour prendre de l'épaisseur proprement. Garde tes apports.`};
+  if(r<pc.kgw*.5) return {kind:"low",pct,rate:r,adj:recent?0:150,msg:`${rs} par semaine pour un objectif de +${fmt(pc.kgw)} kg (rythme ${pc.label.toLowerCase()}) : trop peu. Ajoute 150 kcal par jour (par exemple un yaourt grec et des flocons d'avoine).`};
+  if(r>pc.kgw*1.6) return {kind:"high",pct,rate:r,adj:recent?0:-150,msg:`${rs} par semaine pour un objectif de +${fmt(pc.kgw)} kg : trop vite, une partie risque d'être du gras. Enlève 100 à 150 kcal par jour.`};
+  return {kind:"ok",pct,rate:r,msg:`${rs} par semaine : dans ton rythme ${pc.label.toLowerCase()} (+${fmt(pc.kgw)} kg visés). Garde tes apports.`};
+}
+function targetBlock(){
+  const ws=weightWeeks(), tgt=+S.profile.wTarget||0, cur=ws.length?ws[ws.length-1].avg:(+S.profile.bw||0), first=S.weights.length?S.weights.slice().sort((a,b)=>a.date<b.date?-1:1)[0].kg:cur;
+  const r=weightRate(), pc=pace(), useR=r!==null&&r>.05?r:pc.kgw, left=tgt-cur;
+  const f=tgt>first?Math.max(0,Math.min(1,(cur-first)/(tgt-first))):(left<=0?1:0);
+  let eta="";
+  if(tgt&&left>0){ const wks=Math.ceil(left/useR), d=new Date(); d.setDate(d.getDate()+wks*7); eta=`${fmt(Math.round(left*10)/10)} kg à prendre · arrivée estimée <strong>${d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</strong> (${wks} semaines, ${r!==null&&r>.05?"d'après ton rythme réel":"au rythme "+pc.label.toLowerCase()})`; }
+  else if(tgt&&left<=0) eta=`<strong class="up">Objectif atteint ✓</strong> Passe en rythme Propre ou en maintenance pour consolider.`;
+  return `<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r-md);background:var(--cream)">
+    <div class="row"><div class="field" style="flex:0 0 110px"><label for="in-wtarget">Poids cible</label><input id="in-wtarget" type="text" inputmode="decimal" value="${tgt?fmt(tgt):""}" data-wtarget="1" style="height:44px"></div>
+      <div style="flex:1;min-width:0;font-size:13px;line-height:1.4">${eta||"Indique ton poids cible."}</div></div>
+    <div class="bar" style="background:#fff"><i class="${f>=1?"full":""}" style="width:${Math.round(f*100)}%"></i></div>
+    <div class="q"><b style="font-size:13px">Rythme de prise</b><div class="opts3">${Object.entries(PACES).map(([k,v])=>`<button class="${S.profile.pace===k||(!S.profile.pace&&k==="steady")?"on":""}" data-a="pace" data-v="${k}">${v.label}<br><small style="font-weight:500;font-size:11px">+${fmt(v.kgw)} kg/sem.</small></button>`).join("")}</div>
+      <p class="muted" style="font-size:12px">${pc.label} : ${pc.note}. Surplus visé : +${pc.kcal[0]} à +${pc.kcal[1]} kcal par jour.</p></div>
+  </div>`;
 }
 function weightCard(){
   const ws=weightWeeks().slice(-12), last=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1).pop(), adv=weightAdvice(), today=isoDate(new Date());
@@ -1051,8 +1069,9 @@ function weightCard(){
   const cur=ws.length?ws[ws.length-1].avg:null;
   const col=adv.kind==="ok"?"var(--ok)":adv.kind==="info"?"var(--muted)":"var(--warn)";
   return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
-    <div class="row"><div><div class="eyebrow">Moyenne de la semaine</div><div style="font-family:var(--f-display);font-weight:800;font-size:28px;margin-top:4px">${cur?fmt(Math.round(cur*10)/10)+" kg":"—"}</div></div><span class="sp"></span>${adv.pct!=null?`<span class="badge" style="background:${adv.kind==="ok"?"var(--ok-soft)":"var(--warn-soft)"};color:${col}">${adv.pct>=0?"+":""}${fmt(Math.round(adv.pct*100)/100)} %/sem.</span>`:""}</div>
+    <div class="row"><div><div class="eyebrow">Moyenne de la semaine</div><div style="font-family:var(--f-display);font-weight:800;font-size:28px;margin-top:4px">${cur?fmt(Math.round(cur*10)/10)+" kg":"—"}</div></div><span class="sp"></span>${adv.rate!=null?`<span class="badge" style="background:${adv.kind==="ok"?"var(--ok-soft)":"var(--warn-soft)"};color:${col}">${adv.rate>=0?"+":""}${fmt(Math.round(adv.rate*100)/100)} kg/sem.</span>`:""}</div>
     ${chart}
+    ${targetBlock()}
     <div class="tgt" style="background:${adv.kind==="ok"?"var(--ok-soft)":adv.kind==="info"?"var(--cream)":"var(--warn-soft)"}">${adv.kind==="ok"?IC.check:IC.scale}<span>${adv.msg}${adv.adj?`<br><button class="badge ink" data-a="kcal-adj" data-v="${adv.adj}" style="margin-top:8px">${adv.adj>0?"+":"−"}${Math.abs(adv.adj)} kcal à ma cible</button>`:S.profile.adjDate&&adv.kind!=="ok"&&adv.kind!=="info"?`<br><span class="muted" style="font-size:12.5px">Cible déjà ajustée le ${new Date(S.profile.adjDate).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} : attends 2 semaines avant de rechanger.</span>`:""}</span></div>
     <div class="two" style="align-items:end"><div class="field"><label for="in-weigh">Pesée du jour (kg)</label><input id="in-weigh" type="text" inputmode="decimal" placeholder="${last?fmt(last.kg):"78,5"}" value="${last&&last.date===today?last.kg:""}"></div>
       <button class="btn pri sm" data-a="weigh">${last&&last.date===today?"Modifier":"Enregistrer"}</button></div>
@@ -1228,7 +1247,7 @@ function viewHome(){
     <div class="sec-h"><h2>Ta séance</h2>${pick!==tid?`<button class="badge" data-a="pick" data-day="${tid||""}">Revenir à aujourd'hui</button>`:`<span class="muted">${MODE==="A"?"mode Avec gilet":"mode Sans gilet"}</span>`}</div>
     ${dayPicker(pick,false)}
     <div class="duo">${tileA}${tileB}</div>
-    ${(()=>{ const adv=weightAdvice(), last=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1).pop(), today=isoDate(new Date()); return `<a class="pillrow" href="#progres" style="text-decoration:none">${IC.scale}<span class="sp">${last&&last.date===today?"Pesé aujourd'hui : "+fmt(last.kg)+" kg"+(adv.pct!=null?" · "+(adv.pct>=0?"+":"")+fmt(Math.round(adv.pct*100)/100)+" %/sem.":""):"Pesée du jour"+(last?" · dernière : "+fmt(last.kg)+" kg":"")}</span>${IC.arrow}</a>`; })()}
+    ${(()=>{ const adv=weightAdvice(), last=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1).pop(), today=isoDate(new Date()); return `<a class="pillrow" href="#progres" style="text-decoration:none">${IC.scale}<span class="sp">${last&&last.date===today?"Pesé aujourd'hui : "+fmt(last.kg)+" kg"+(adv.rate!=null?" · "+(adv.rate>=0?"+":"")+fmt(Math.round(adv.rate*100)/100)+" kg/sem.":""):"Pesée du jour"+(last?" · dernière : "+fmt(last.kg)+" kg":"")}${S.profile.wTarget?" → "+fmt(S.profile.wTarget)+" kg":""}</span>${IC.arrow}</a>`; })()}
     <button class="pillrow" data-a="checkin">${IC.wand}<span class="sp">${ckToday?`Check-in fait : ${c.rec==="A"?"Avec gilet":"Sans gilet"} conseillé`:"Pas sûr ? Check-in forme : l'app choisit le mode"}</span>${IC.arrow}</button>
     <section class="card dark lvl">
       <div class="top">
@@ -1414,7 +1433,7 @@ function nutriInner(){
       <div class="field"><label for="in-maint">Maintenance (kcal)</label><input id="in-maint" type="number" inputmode="numeric" value="${p.maint}" data-prof="maint"></div>
     </div>
     <div class="nres" id="nres">
-      <div><span>Calories</span><b class="num">${mt?(mt+250)+"–"+(mt+400):"—"}</b><em>léger surplus</em></div>
+      <div><span>Calories</span><b class="num">${mt?(mt+pace().kcal[0])+"–"+(mt+pace().kcal[1]):"—"}</b><em>rythme ${pace().label.toLowerCase()}</em></div>
       <div><span>Protéines</span><b class="num">${bw?Math.round(bw*1.8)+"–"+Math.round(bw*2.2):"—"} g</b><em>1,8–2,2 g/kg</em></div>
       <div><span>Lipides</span><b class="num">≈ ${bw?fat:"—"} g</b><em>0,8–1 g/kg</em></div>
       <div><span>Glucides</span><b class="num">≈ ${carb||"—"} g</b><em>autour des séances</em></div>
@@ -1858,6 +1877,7 @@ document.addEventListener("click",ev=>{
     case "bonus-add": { const id=BONUS[+b.dataset.v]; W.extra=(W.extra||[]).concat(id); saveW(); closeModal(); rebuild(); W.idx=DAY[W.dayId].ex.indexOf(id); saveW(); render(); } break;
     case "bonus-del": { W.extra=(W.extra||[]).filter(x=>x!==b.dataset.id); W.idx=Math.max(0,W.idx-1); saveW(); render(); } break;
     case "weigh": { const v=parseFloat(String($("#in-weigh").value).replace(",",".")); if(!(v>30&&v<250)){ $("#in-weigh").focus(); return; } const d=isoDate(new Date()), id="w-"+d; S.weights=S.weights.filter(x=>x.id!==id); const x={id,date:d,kg:Math.round(v*10)/10}; S.weights.push(x); saveS(); pushDoc(x); setProfile({bw:x.kg}); render(); } break;
+    case "pace": setProfile({pace:b.dataset.v}); render(); break;
     case "kcal-adj": { const v=+b.dataset.v; setProfile({maint:(+S.profile.maint||0)+v,adjDate:new Date().toISOString()}); render(); } break;
     case "test-save": { const t=$("#t-test").value, v=parseTest(t,$("#t-val").value);
       if(v===null){ $("#t-msg").textContent="Résultat illisible : un nombre de répétitions, ou une durée au format mm:ss."; $("#t-msg").style.color="var(--danger)"; return; }
@@ -1878,6 +1898,7 @@ document.addEventListener("input",ev=>{
 document.addEventListener("change",ev=>{
   const t=ev.target;
   if(t.dataset.goal) render();
+  if(t.dataset.wtarget){ const v=parseFloat(String(t.value).replace(",",".")); if(v>30&&v<250){ setProfile({wTarget:v}); render(); } }
   if(t.dataset.start&&t.value){ setProfile({start:isoDate(monday(new Date(t.value+"T12:00:00")))}); render(); }
 });
 function resumeWk(){ wkHidden=false; const r=$("#resume"); if(r) r.remove(); document.body.classList.remove("has-resume"); unlockAudio(); keepAwake(); render(); }
