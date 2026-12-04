@@ -621,34 +621,34 @@ const WT_LABEL={normal:"Semaine de charge",deload:"Semaine de décharge",deloadt
 const s=(id,role,o)=>({id,role,o:o||{}});
 const PLAN={
   A:{
-    j1:{title:"Dos + Pectoraux",sub:"Épaisseur",pose:"row",warm:"warmH",obj:"Tirages et poussées lourds en supersets, puis un finisher au gilet.",
-        blocks:[[s("row","main"),s("bench","main")],[s("pullup","acc"),s("dips","acc")],[s("emomA","fin")]]},
-    j2:{title:"Bas du corps",sub:"Trap Bar & chaîne postérieure",pose:"trapbar",warm:"warmB",obj:"Trap Bar lourd, squat, fentes au gilet et gainage lourd pour une charpente solide.",
-        blocks:[[s("trapbar","main")],[s("backsquat","main"),s("plankv","core")],[s("lungev","acc"),s("legcurl","iso")]]},
+    j1:{title:"Full body",sub:"Gros jour · tout exploser",pose:"trapbar",warm:"warmB",tag:"Gros jour",obj:"Le gros jour de la semaine : Trap Bar lourd, développé et rowing en superset, bras, puis Farmer's walk lourd pour finir vidé.",
+        blocks:[[s("trapbar","main")],[s("bench","main"),s("row","main")],[s("curl","iso"),s("skull","iso")],[s("farmer","carry")]]},
+    j2:{title:"Bas du corps",sub:"Squat, fessiers & transport",pose:"backsquat",warm:"warmB",obj:"Squat lourd, hip thrust, fentes au gilet et ischios, puis suitcase carry pour le gainage anti-inclinaison.",
+        blocks:[[s("backsquat","main")],[s("hipthrust","acc"),s("plankv","core")],[s("lungev","acc"),s("legcurl","iso")],[s("suitcase","carry")]]},
     j3:{title:"Épaules + Bras",sub:"Cardio doux au gilet",pose:"ohp",warm:"warmH",obj:"Épaules massives et bras denses, puis 12 à 15 min de cardio doux au gilet.",
         blocks:[[s("ohp","main"),s("reardelt","iso")],[s("latraise","iso"),s("curl","iso"),s("skull","iso")],[s("cardioA","cardio")]]},
-    j4:{title:"Bas du corps",sub:"Transport lourd",pose:"farmer",warm:"warmB",obj:"Fessiers, unilatéral et transport lourd : la base du port d'équipement.",
-        blocks:[[s("hipthrust","main")],[s("bulgarian","acc"),s("calf","iso",{lo:12,hi:20})],[s("farmer","carry"),s("suitcase","carry")]]}
+    j4:{title:"Dos + Pectoraux",sub:"Épaisseur au gilet",pose:"pullup",warm:"warmH",obj:"Tractions et dips lestés en superset, incliné et rowing unilatéral, puis le finisher au gilet.",
+        blocks:[[s("pullup","main"),s("dips","main")],[s("incline","acc"),s("dbrow","acc")],[s("emomA","fin")]]}
   },
   B:{
-    j1:{title:"Dos + Pectoraux",sub:"Épaisseur sans gilet",pose:"row",warm:"warmH",obj:"Le même travail d'épaisseur, avec des machines et sans gilet pour soulager le système nerveux.",
-        blocks:[[s("row","main"),s("bench","main")],[s("latpull","acc"),s("incline","acc")],[s("seatedrow","acc",{lo:10,hi:12}),s("pushupc","iso",{lo:10,hi:15})]]},
-    j2:{title:"Bas du corps",sub:"Trap Bar ajusté",pose:"trapbar",warm:"warmB",obj:"Trap Bar avec une charge ajustée (−10 % si besoin), presse et machines pour limiter la fatigue.",
-        blocks:[[s("trapbar","main")],[s("legpress","acc"),s("pallof","core",{lo:10,hi:12})],[s("legext","iso"),s("legcurl","iso")]]},
+    j1:{title:"Full body",sub:"Gros jour sans gilet",pose:"trapbar",warm:"warmB",tag:"Gros jour",obj:"Même gros jour avec une charge ajustée (−10 % si besoin) et des machines pour soulager le système nerveux.",
+        blocks:[[s("trapbar","main")],[s("bench","main"),s("dbrow","acc")],[s("curl","iso"),s("pushdown","iso")],[s("farmer","carry",{lo:30,hi:30})]]},
+    j2:{title:"Bas du corps",sub:"Machines & contrôle",pose:"legpress",warm:"warmB",obj:"Presse, RDL haltères contrôlé, anti-rotation et machines pour limiter la fatigue.",
+        blocks:[[s("legpress","main")],[s("rdldb","acc"),s("pallof","core",{lo:10,hi:12})],[s("legext","iso"),s("legcurl","iso")]]},
     j3:{title:"Épaules + Bras",sub:"Cardio ludique",pose:"ohpseat",warm:"warmH",obj:"Épaules et bras en version assise et guidée, puis ~15 min de cardio ludique sans gilet.",
         blocks:[[s("ohpseat","main"),s("facepull","iso",{lo:15,hi:15})],[s("latraise","iso"),s("curl","iso"),s("pushdown","iso")],[s("cardioB","cardio")]]},
-    j4:{title:"Bas du corps",sub:"Transport modéré",pose:"farmer",warm:"warmB",obj:"Chaîne postérieure contrôlée, fentes et transport à charge modérée.",
-        blocks:[[s("rdldb","main")],[s("splitstat","acc"),s("calf","iso",{lo:12,hi:20})],[s("farmer","carry",{lo:30,hi:30}),s("sled","carry",{lo:20,hi:20})]]}
+    j4:{title:"Dos + Pectoraux",sub:"Épaisseur sans gilet",pose:"latpull",warm:"warmH",obj:"Tirage vertical, incliné, rowing poulie et pompes contrôlées : l'épaisseur sans gilet.",
+        blocks:[[s("latpull","main"),s("incline","main")],[s("seatedrow","acc",{lo:10,hi:12}),s("pushupc","iso",{lo:10,hi:15})]]}
   },
   C:{
-    j1:{title:"Dos + Pectoraux",sub:"Maison · poids du corps",pose:"pushupbw",warm:"warmH",obj:"Pompes et rowing inversé en superset, dips sur chaises, puis un finisher. Un sac à dos chargé remplace les disques.",
-        blocks:[[s("pushdecl","main"),s("invrow","main")],[s("chairdips","acc"),s("superman","iso",{lo:8,hi:12})],[s("emomC","fin")]]},
-    j2:{title:"Bas du corps",sub:"Maison · unilatéral",pose:"bulgarian",warm:"warmB",obj:"Le travail sur une jambe rend le poids du corps très exigeant : bulgare, soulevé de terre une jambe, sauts et gainage.",
-        blocks:[[s("bwbulg","main")],[s("sacrdl","acc"),s("plankbw","core")],[s("jumpsquat","acc",{lo:8,hi:12}),s("bridge1","iso")]]},
+    j1:{title:"Full body",sub:"Maison · gros jour",pose:"bulgarian",warm:"warmB",tag:"Gros jour",obj:"Le gros jour sans salle : bulgare au sac, pompes et rowing inversé, bras, puis port du sac lourd.",
+        blocks:[[s("bwbulg","main")],[s("pushdecl","main"),s("invrow","main")],[s("sackcurl","iso"),s("diamond","acc")],[s("sackcarry","carry")]]},
+    j2:{title:"Bas du corps",sub:"Maison · unilatéral",pose:"lunge",warm:"warmB",obj:"Fentes chargées, soulevé de terre une jambe, sauts, ponts et mollets : très exigeant sans matériel.",
+        blocks:[[s("walklunge","main")],[s("sacrdl","acc"),s("plankbw","core")],[s("jumpsquat","acc",{lo:8,hi:12}),s("bridge1","iso")],[s("calfbw","iso",{lo:15,hi:25})]]},
     j3:{title:"Épaules + Bras",sub:"Maison · cardio voyage",pose:"pushupbw",warm:"warmH",obj:"Pompes piquées pour les épaules, bras au sac à dos, puis 15 à 20 min de cardio sans course.",
         blocks:[[s("pikepush","main"),s("superman","iso",{lo:8,hi:12})],[s("diamond","acc"),s("sackcurl","iso")],[s("cardioC","cardio")]]},
-    j4:{title:"Bas du corps",sub:"Maison · transport",pose:"lunge",warm:"warmB",obj:"Fentes chargées, mollets, gainage latéral et port du sac lourd pour garder la tolérance aux charges.",
-        blocks:[[s("walklunge","main")],[s("calfbw","iso",{lo:15,hi:25}),s("sideplank","core")],[s("sackcarry","carry")]]}
+    j4:{title:"Dos + Pectoraux",sub:"Maison · poids du corps",pose:"invrow",warm:"warmH",obj:"Rowing inversé et dips sur chaises en superset, Y-T-W et gainage latéral, puis le finisher.",
+        blocks:[[s("invrow","main"),s("chairdips","main")],[s("superman","iso",{lo:8,hi:12}),s("sideplank","core")],[s("emomC","fin")]]}
   },
   cd:{title:"Cardio doux",sub:"Ludique · sans course",pose:"walk",recovery:true,obj:"30 à 45 min d'activité douce ou ludique pour l'endurance et la récupération, sans course à pied.",
       blocks:[[s("cardio","cardio")]]},
@@ -659,8 +659,8 @@ const PLAN={
 };
 const ORDER=["j1","j2","j3","j4","cd"], EXTRA=["s2","s2c"];
 const NUM={j1:1,j2:2,j3:3,j4:4};
-const SHORT={j1:"Dos Pecs",j2:"Trap Bar",j3:"Épaules Bras",j4:"Transport",cd:"Cardio"};
-const WEEKMAP={1:"j1",2:"j2",3:"cd",4:"j3",5:"j4",6:"cd"};
+const SHORT={j1:"Full body",j2:"Jambes",j3:"Épaules Bras",j4:"Dos Pecs",cd:"Cardio"};
+const WEEKMAP={1:"j1",2:"cd",3:"j2",4:"j4",5:"cd",6:"j3"};
 const STRENGTH=["j1","j2","j3","j4"];
 const DOWFULL=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 const GOAL_LIFTS=["trapbar","backsquat","bench","row","pullup","ohp","hipthrust"];
@@ -1067,8 +1067,8 @@ function rebuild(){
   for(const k in cu) EX[k]={...def,...cu[k],id:k,custom:true};
   DAYS=ORDER.concat(EXTRA).map(id=>{
     const src=PLAN[MODE][id]||PLAN[id];
-    const blocks=src.blocks.map(b=>b.map(sl=>{ const real=sw[sl.id]&&EX[sw[sl.id]]?sw[sl.id]:sl.id; EX[real]={...EX[real],...presc(sl,WEEK,MODE),role:sl.role}; return real; }));
-    const d={id,n:NUM[id]||0,title:src.title,sub:src.sub,pose:src.pose,warm:src.warm,recovery:!!src.recovery,extra:!!src.extra,obj:src.obj,blocks,base:src.blocks.map(b=>b.map(x=>x.id))};
+    const blocks=src.blocks.map(b=>b.map(sl=>{ if(sl.role==="pump"){ const pid=sl.id+"_p"; EX[pid]={...EX[sl.id],id:pid,...presc(sl,WEEK,MODE),role:"pump"}; return pid; } const real=sw[sl.id]&&EX[sw[sl.id]]?sw[sl.id]:sl.id; EX[real]={...EX[real],...presc(sl,WEEK,MODE),role:sl.role}; return real; }));
+    const d={id,n:NUM[id]||0,title:src.title,sub:src.sub,pose:src.pose,warm:src.warm,recovery:!!src.recovery,extra:!!src.extra,tag:src.tag||"",obj:src.obj,blocks,base:src.blocks.map(b=>b.map(x=>x.id))};
     d.ex=(d.warm?[d.warm]:[]).concat(...blocks);
     return d;
   });
@@ -1277,7 +1277,7 @@ function viewHome(){
       <button class="plus" data-a="start" data-day="${td.id}" aria-label="Démarrer ${td.title}">${IC.play}</button>
       <div class="tfig">${fig(td.pose,{anim:true})}</div>
       <h3>${td.title}</h3><p>${td.sub}</p>
-      <div class="meta"><span class="badge">${td.recovery?"30–45 min":"≈ "+estMin(td)+" min"}</span>${doneToday?`<span class="badge" style="background:var(--ok);color:#fff">Fait ✓</span>`:td.id===tid?`<span class="badge">Aujourd'hui</span>`:""}</div>
+      <div class="meta">${td.tag?`<span class="badge" style="background:var(--yellow);color:var(--ink)">${td.tag}</span>`:""}<span class="badge">${td.recovery?"30–45 min":"≈ "+estMin(td)+" min"}</span>${doneToday?`<span class="badge" style="background:var(--ok);color:#fff">Fait ✓</span>`:td.id===tid?`<span class="badge">Aujourd'hui</span>`:""}</div>
     </div>`;
   } else {
     tileA=`<div class="tile card dark"><span class="ico">${IC.moon}</span><div class="tfig">${fig("walk",{anim:true})}</div><h3>Repos</h3><p>Récupère. Envie de bouger ? Choisis une séance au-dessus.</p></div>`;
@@ -1292,7 +1292,7 @@ function viewHome(){
     strip+=`<button class="wd ${id||done?"":"rest"} ${done?"done":""} ${sameDay(d,now)?"today":""}" data-a="daysheet" data-date="${isoDate(d)}" aria-label="${DOWFULL[d.getDay()]} ${d.getDate()} : ${done?"faite":id?"séance prévue":"repos"}"><small>${DOW[d.getDay()]}</small><b class="num">${d.getDate()}</b><em>${tag}</em><i></i></button>`; }
   const list=ORDER.map(id=>{ const d=DAY[id], done=doneIds.has(id);
     return `<a class="card day" href="#${id}"><div class="thumb">${fig(d.pose)}</div>
-      <div style="min-width:0"><div class="d-n">${id==="cd"?"Mer & Sam":"Jour "+d.n}${tid===id?" · aujourd'hui":""}</div><h4>${d.title}</h4><div class="d-m">${d.sub}${d.recovery?" · 30–45 min":" · "+workEx(d).length+" exos · ≈ "+estMin(d)+" min"}</div></div>
+      <div style="min-width:0"><div class="d-n">${id==="cd"?"Mar & Ven":"Jour "+d.n}${tid===id?" · aujourd'hui":""}</div><h4>${d.title}</h4><div class="d-m">${d.sub}${d.recovery?" · 30–45 min":" · "+workEx(d).length+" exos · ≈ "+estMin(d)+" min"}</div></div>
       ${done?`<span class="check">${IC.check}</span>`:`<span class="chev">${IC.right}</span>`}</a>`; }).join("");
   const stk=streakWeeks();
   return `<div class="wrap stack" style="position:relative">
@@ -1371,7 +1371,7 @@ function viewDay(d){
     ${dayPicker(d.id,true)}
     ${d.recovery||d.extra?"":modeSwitch()}
     <header class="dhead">
-      <div class="eyebrow">${d.extra?"Séance 2 · optionnelle":d.recovery?"Mercredi & samedi":"Jour "+d.n} · semaine ${WEEK}${d.id===todayId()?" · aujourd'hui":""}</div>
+      <div class="eyebrow">${d.extra?"Séance 2 · optionnelle":d.recovery?"Mardi & vendredi":"Jour "+d.n}${d.tag?" · "+d.tag:""} · semaine ${WEEK}${d.id===todayId()?" · aujourd'hui":""}</div>
       <h1 style="margin-top:8px">${d.title}</h1>
       <div style="font-family:var(--f-display);font-weight:700;font-size:16px;margin-top:6px"><span class="hl">${d.sub}</span></div>
       <p>${d.obj}</p>
@@ -1464,7 +1464,7 @@ function viewGoals(){
     return `<div class="goal"><div style="min-width:0"><div class="nm">${e.name}${e.load==="lest"?" <span class='muted' style='font-weight:500'>(lest)</span>":""}</div><div class="cur">Actuel : ${b?fmt(b.w)+" kg × "+b.r:"pas encore de donnée"}</div></div>
       <input id="goal-${k}" type="number" inputmode="decimal" placeholder="kg" value="${g}" data-goal="${k}" aria-label="Objectif ${e.name} en kg">
       <div class="bar"><i class="${f>=1?"full":""}" style="width:${Math.round(f*100)}%"></i></div></div>`; }).join("");
-  const week=[["Lun","J1 · Dos + Pectoraux","Rowing, développé couché, tractions et dips lestés, finisher au gilet."],["Mar","J2 · Bas du corps","Trap Bar, squat, fentes au gilet, ischios, gainage lourd."],["Mer","Cardio doux / ludique","30–45 min sans course : vélo, natation, rameur, marche inclinée."],["Jeu","J3 · Épaules + Bras","Militaire, élévations, oiseau, bras, 12–15 min de cardio doux."],["Ven","J4 · Bas du corps + Transport","Hip thrust, bulgare, mollets, Farmer's walk et suitcase carry."],["Sam","Cardio ludique (optionnel)","Sport plaisir : raquette, glisse, natation."],["Dim","Repos","Sommeil, mobilité légère."]]
+  const week=[["Lun","J1 · Full body (gros jour)","Trap Bar, développé couché + rowing, bras, Farmer's walk lourd."],["Mar","Cardio doux / ludique","30–45 min sans course : vélo, natation, rameur, marche inclinée."],["Mer","J2 · Bas du corps","Squat, hip thrust, fentes au gilet, ischios, suitcase carry."],["Jeu","J4 · Dos + Pectoraux","Tractions et dips lestés, incliné, rowing unilatéral, finisher au gilet."],["Ven","Cardio ou repos","Cardio doux optionnel, mobilité."],["Sam","J3 · Épaules + Bras","Militaire, élévations, oiseau, bras, 12–15 min de cardio doux."],["Dim","Repos","Sommeil, mobilité légère."]]
     .map(r=>`<tr><td>${r[0]}</td><td><div style="font-weight:600">${r[1]}</div><div class="muted">${r[2]}</div></td></tr>`).join("");
   return `<div class="wrap stack">
     <header class="hdr"><div><div class="logo">magav<span class="spark">${SPARK}</span></div><h1 style="margin-top:18px">Cap & <span class="hl">méthode</span></h1></div></header>
