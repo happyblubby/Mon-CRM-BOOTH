@@ -147,6 +147,13 @@ p{margin:0}
 .wd.today{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
 .wd.sel{background:var(--ink);color:#fffdf6}
 .wd.sel small{color:#d9d2b8}
+.wd em{font-style:normal;font-family:var(--f-display);font-size:10px;font-weight:800;color:var(--muted);line-height:1}
+.wd.done em{color:var(--ok)}
+.dayopts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dayopts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 4px;border-radius:16px;background:#fff;font-family:var(--f-display);font-weight:800;font-size:15px}
+.dayopts button small{font-family:var(--f-body);font-weight:600;font-size:11px;color:var(--muted)}
+.dayopts button.on{background:var(--ink);color:#fffdf6}
+.dayopts button.on small{color:#d9d2b8}
 
 /* session list */
 .days{display:flex;flex-direction:column;gap:10px}
@@ -1067,7 +1074,37 @@ function target(e){
   const minR=Math.min(...lp.sets.map(x=>x.r)), inc=e.unit==="m"?10:e.unit==="s"?5:1;
   return {w,r:Math.min(e.hi,Math.max(e.lo,minR+inc)),up:false,msg:`Dernière fois : ${last}. Garde ${fmt(w)} kg et ajoute ${e.unit?inc+" "+u:inc+" répétition"} par série.`};
 }
-function todayId(){ return WEEKMAP[new Date().getDay()]||null; }
+function planFor(date){ const k=isoDate(monday(date)), dow=date.getDay(), ov=(S.profile.plan||{})[k]||{}, def=S.profile.defMap||WEEKMAP;
+  if(Object.prototype.hasOwnProperty.call(ov,dow)) return ov[dow]||null; return Object.prototype.hasOwnProperty.call(def,dow)?(def[dow]||null):null; }
+function todayId(){ return planFor(new Date()); }
+const sessionsOn=d=>S.sessions.filter(x=>sameDay(new Date(x.date),d));
+function weekRemaining(){ const done=new Set(weekSessions().map(x=>x.dayId)); return STRENGTH.filter(id=>!done.has(id)); }
+function assignDay(dateStr,id,all){
+  const d=new Date(dateStr+"T12:00:00"), k=isoDate(monday(d)), dow=d.getDay();
+  if(all){ const def={...(S.profile.defMap||WEEKMAP)}; def[dow]=id||""; const plan={...(S.profile.plan||{})}; if(plan[k]){ const w={...plan[k]}; delete w[dow]; plan[k]=w; } setProfile({defMap:def,plan}); }
+  else { const plan={...(S.profile.plan||{})}; plan[k]={...(plan[k]||{}),[dow]:id||""}; setProfile({plan}); }
+}
+function validateDay(dateStr,id){
+  const d=new Date(dateStr+"T18:00:00"), now=new Date(); if(sameDay(d,now)) d.setTime(now.getTime());
+  const day=DAY[id]; if(!day) return;
+  const x={id:"s-"+Date.now().toString(36),dayId:id,mode:MODE,week:curWeek(),date:d.toISOString(),dur:estMin(day)*60,sets:workEx(day).reduce((a,k)=>a+(EX[k].kind?0:EX[k].sets),0),tonnage:0,ex:{},manual:true};
+  S.sessions.push(x); S.sessions.sort((a,b)=>a.date<b.date?-1:1); saveS(); pushDoc(x);
+}
+let SHEET=null;
+function renderDaySheet(dateStr){
+  SHEET=dateStr;
+  const d=new Date(dateStr+"T12:00:00"), now=new Date(), id=planFor(d), done=sessionsOn(d), future=d>now&&!sameDay(d,now);
+  const opts=ORDER.map(k=>`<button class="${id===k?"on":""}" data-a="assign" data-v="${k}">${k==="cd"?"Cardio":"J"+NUM[k]}<small>${SHORT[k]}</small></button>`).join("")+`<button class="${!id?"on":""}" data-a="assign" data-v="">Repos<small>—</small></button>`;
+  const rem=weekRemaining();
+  modal(`<div class="eyebrow">${sameDay(d,now)?"Aujourd'hui":future?"À venir":"Passé"}</div><h2>${(t=>t.charAt(0).toUpperCase()+t.slice(1))(frDate(d))}</h2>
+    ${done.length?`<div class="card" style="padding:4px 16px;border-radius:var(--r-lg)">${done.map(x=>{ const dy=DAY[x.dayId]; return `<div class="sumrow"><span><strong>${dy?(dy.recovery?"":"J"+dy.n+" · ")+dy.title:"Séance"}</strong><br><span class="muted" style="font-size:12.5px">${x.manual?"Validée sans chrono":mmss(x.dur||0)+" · "+(x.sets||0)+" séries"}</span></span><span class="r">${x.manual?`<button class="badge" data-a="unvalidate" data-id="${x.id}">Annuler</button>`:`<span class="up">✓ Faite</span>`}</span></div>`; }).join("")}</div>`:""}
+    <div class="q"><b>Séance prévue ce jour-là</b><div class="dayopts">${opts}</div></div>
+    <button class="chip" data-a="assign-all" ${id===undefined?"disabled":""} style="align-self:flex-start">${IC.repeat} Garder ce choix tous les ${DOWFULL[d.getDay()]}s</button>
+    ${rem.length?`<p class="muted" style="font-size:13px">Reste à faire cette semaine : <strong style="color:var(--ink)">${rem.map(k=>"J"+NUM[k]+" "+SHORT[k]).join(" · ")}</strong></p>`:`<p class="up" style="font-size:13px;font-weight:600">Les 4 séances de la semaine sont faites ✓</p>`}
+    ${id?`<div class="btns">${done.some(x=>x.dayId===id)?`<button class="btn ghost sm" disabled>${IC.check} Déjà faite</button>`:`<button class="btn ghost sm" data-a="validate" ${future?"disabled":""}>${IC.check} Valider comme faite</button>`}<button class="btn pri sm" data-a="sheet-start">${IC.play} ${sameDay(d,now)?"Démarrer":"Démarrer maintenant"}</button></div>
+    <a class="btn ghost sm" href="#${id}" style="text-decoration:none">Voir le détail de la séance</a>`:""}
+    <button class="btn ghost sm" data-a="modal-close" style="box-shadow:none;background:transparent">Fermer</button>`);
+}
 function suggestB(){ const c=S.profile.checkin; const today=c&&c.date===isoDate(new Date()); return isDeload(curWeek())||(today&&c.rec==="B"); }
 
 /* ------------------------------------------------------------------ */
@@ -1140,8 +1177,8 @@ function viewHome(){
     : `<button class="tile card light" data-a="start" data-day="cd"><span class="ico">${IC.wave}</span><span class="plus">${IC.plus}</span><h3>Cardio doux</h3><p>Vélo, natation, rameur, marche inclinée. Aucune course.</p></button>`;
   let strip="";
   const m=monday();
-  for(let i=0;i<7;i++){ const d=new Date(m); d.setDate(m.getDate()+i); const id=WEEKMAP[d.getDay()]; const done=S.sessions.some(x=>sameDay(new Date(x.date),d));
-    strip+=`<button class="wd ${id?"":"rest"} ${done?"done":""} ${sameDay(d,now)?"today":""} ${id&&id===pick?"sel":""}" data-a="pick" data-day="${id||""}" aria-label="${DOWFULL[d.getDay()]} ${d.getDate()}"><small>${DOW[d.getDay()]}</small><b class="num">${d.getDate()}</b><i></i></button>`; }
+  for(let i=0;i<7;i++){ const d=new Date(m); d.setDate(m.getDate()+i); const id=planFor(d); const dn=sessionsOn(d); const done=dn.length>0; const tag=done?(dn.map(x=>x.dayId==="cd"?"✦":"J"+(NUM[x.dayId]||"?")).join("+")):(id?(id==="cd"?"✦":"J"+NUM[id]):"—");
+    strip+=`<button class="wd ${id||done?"":"rest"} ${done?"done":""} ${sameDay(d,now)?"today":""}" data-a="daysheet" data-date="${isoDate(d)}" aria-label="${DOWFULL[d.getDay()]} ${d.getDate()} : ${done?"faite":id?"séance prévue":"repos"}"><small>${DOW[d.getDay()]}</small><b class="num">${d.getDate()}</b><em>${tag}</em><i></i></button>`; }
   const list=ORDER.map(id=>{ const d=DAY[id], done=doneIds.has(id);
     return `<a class="card day" href="#${id}"><div class="thumb">${fig(d.pose)}</div>
       <div style="min-width:0"><div class="d-n">${id==="cd"?"Mer & Sam":"Jour "+d.n}${tid===id?" · aujourd'hui":""}</div><h4>${d.title}</h4><div class="d-m">${d.sub}${d.recovery?" · 30–45 min":" · "+workEx(d).length+" exos · ≈ "+estMin(d)+" min"}</div></div>
@@ -1166,10 +1203,10 @@ function viewHome(){
         <div style="min-width:0"><div class="eyebrow">Phase ${ph.n} sur 5 · semaine ${WEEK}</div><h3>${ph.name}</h3><div style="font-size:13px;color:#b9b29a;margin-top:3px">${WT_LABEL[wt]}</div></div>
         <div class="streak">${IC.flame}<b class="num">${stk}</b><small>semaine${stk>1?"s":""}</small></div>
       </div>
-      <button class="goalrow" data-a="pick" data-day="${STRENGTH.find(id=>!doneIds.has(id))||tid||""}">${IC.target}<div style="min-width:0;flex:1"><b>Faire 4 séances cette semaine</b><small>${strengthDone} sur 4 · gilet ${ph.vest} · RIR ${ph.rir}</small></div>${IC.right}</button>
+      <button class="goalrow" data-a="pick" data-day="${STRENGTH.find(id=>!doneIds.has(id))||tid||""}">${IC.target}<div style="min-width:0;flex:1"><b>Faire 4 séances cette semaine</b><small>${strengthDone} sur 4${weekRemaining().length&&strengthDone?" · reste "+weekRemaining().map(k=>"J"+NUM[k]).join(", "):""} · gilet ${ph.vest} · RIR ${ph.rir}</small></div>${IC.right}</button>
       <p class="note">${ph.focus}. Cardio : ${ph.cardio}.</p>
     </section>
-    <div class="sec-h"><h2>Cette semaine</h2><span class="muted">Lun → Dim</span></div>
+    <div class="sec-h"><h2>Cette semaine</h2><span class="muted">touche un jour</span></div>
     <div class="week">${strip}</div>
     <div class="sec-h"><h2>Toutes les séances</h2></div>
     <div class="days">${list}</div>
@@ -1229,7 +1266,7 @@ function viewDay(d){
     </div>
     <div class="exl">${list}</div>
   </div>
-  <div class="sticky-go"><button class="btn pri" data-a="start" data-day="${d.id}">${IC.play} Démarrer la séance</button></div>`;
+  <div class="sticky-go"><div style="max-width:528px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:8px"><button class="btn ghost" data-a="validate-today" data-day="${d.id}" style="width:auto;padding:0 18px" aria-label="Valider comme faite aujourd'hui">${IC.check} Faite</button><button class="btn pri" data-a="start" data-day="${d.id}">${IC.play} Démarrer la séance</button></div></div>`;
 }
 
 function viewPlan(){
@@ -1277,7 +1314,7 @@ function viewProgress(){
   const recHtml=recs.length?recs.map(({e,b,l})=>`<div class="rec"><div class="nm">${e.name}</div><div class="bv num">${fmt(b.w)}<small style="font-size:12px;color:var(--muted);font-family:var(--f-body)"> kg × ${b.r}</small></div><div class="ls">Dernière : ${setsTxt(l.sets,e)}</div><div class="ls" style="text-align:right">${e.load==="lest"?"lest":""}</div></div>`).join(""):`<div class="empty"><b>Aucun record pour l'instant</b>Tes meilleures charges par exercice s'afficheront ici.</div>`;
   const hist=ss.slice().reverse().slice(0,30).map(x=>{ const d=new Date(x.date), dy=DAY[x.dayId];
     return `<div class="hist"><div class="dt"><b class="num">${d.getDate()}</b><small>${d.toLocaleDateString("fr-FR",{month:"short"})}</small></div>
-      <div style="min-width:0"><div style="font-weight:600">${dy?(dy.recovery?"":"J"+dy.n+" · ")+dy.title:"Séance"}${x.mode?` <span class="muted" style="font-weight:500">· ${x.mode==="A"?"gilet":"sans gilet"}</span>`:""}</div><div class="muted num" style="font-size:12.5px">${mmss(x.dur||0)} · ${x.sets||0} séries${x.tonnage?" · "+fmt(x.tonnage)+" kg":""}${x.activity?" · "+x.activity:""}</div></div>
+      <div style="min-width:0"><div style="font-weight:600">${dy?(dy.recovery?"":"J"+dy.n+" · ")+dy.title:"Séance"}${x.mode?` <span class="muted" style="font-weight:500">· ${x.mode==="A"?"gilet":"sans gilet"}</span>`:""}</div><div class="muted num" style="font-size:12.5px">${mmss(x.dur||0)} · ${x.sets||0} séries${x.tonnage?" · "+fmt(x.tonnage)+" kg":""}${x.activity?" · "+x.activity:""}${x.manual?" · validée sans chrono":""}</div></div>
       <button class="del" data-a="del" data-list="sessions" data-id="${x.id}">Supprimer</button></div>`; }).join("");
   return `<div class="wrap stack">
     <header class="hdr"><div><div class="logo">magav<span class="spark">${SPARK}</span></div><h1 style="margin-top:18px">Tes <span class="hl">progrès</span></h1></div><div style="padding-top:6px">${syncBadge()}</div></header>
@@ -1741,6 +1778,13 @@ document.addEventListener("click",ev=>{
       startWorkout(b.dataset.day); break;
     case "start-force": W=null; closeModal(); startWorkout(b.dataset.day); break;
     case "pick": pick=b.dataset.day||null; render(); break;
+    case "daysheet": renderDaySheet(b.dataset.date); break;
+    case "assign": assignDay(SHEET,b.dataset.v,false); if(sameDay(new Date(SHEET+"T12:00:00"),new Date())) pick=b.dataset.v||null; render(); renderDaySheet(SHEET); break;
+    case "assign-all": assignDay(SHEET,planFor(new Date(SHEET+"T12:00:00"))||"",true); render(); renderDaySheet(SHEET); break;
+    case "validate": { const id=planFor(new Date(SHEET+"T12:00:00")); if(id){ validateDay(SHEET,id); render(); renderDaySheet(SHEET); } } break;
+    case "unvalidate": removeDoc("sessions",b.dataset.id); render(); renderDaySheet(SHEET); break;
+    case "sheet-start": { const id=planFor(new Date(SHEET+"T12:00:00")); closeModal(); if(W&&W.dayId!==id){ pick=id; location.hash="#"+id; return; } if(W){ resumeWk(); } else startWorkout(id); } break;
+    case "validate-today": { validateDay(isoDate(new Date()),b.dataset.day); location.hash="#semaine"; render(); } break;
     case "mode": if(!W){ setProfile({mode:b.dataset.v}); render(); } break;
     case "checkin": CK={sleep:null,energy:null,sore:null}; renderCheckin(); break;
     case "ck": CK[b.dataset.k]=+b.dataset.v; renderCheckin(); break;
