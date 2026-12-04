@@ -549,6 +549,13 @@ const LIB = {
 for (const k in LIB) LIB[k].id=k;
 const BARS={row:20,bench:20,backsquat:20,ohp:20,hipthrust:20,rdl:20,frontsquat:20,trapbar:25};
 for (const k in BARS) LIB[k].bar=BARS[k];
+/* Charges de départ : fraction du poids de corps (r) ou valeur fixe en kg (a), pour des séries de 8–10 */
+const START={trapbar:{r:[.9,1.2]},hipthrust:{r:[.9,1.3]},backsquat:{r:[.7,1]},frontsquat:{r:[.55,.8]},bench:{r:[.6,.8]},row:{r:[.5,.7]},ohp:{r:[.35,.5]},
+  curl:{r:[.25,.35]},incline:{r:[.2,.3]},bulgarian:{r:[.1,.2]},farmer:{r:[.4,.5]},suitcase:{r:[.3,.4]},ohpseat:{r:[.15,.22]},rdldb:{r:[.25,.35]},rdl:{r:[.6,.8]},
+  legpress:{r:[1.2,1.8]},legext:{r:[.3,.45]},legcurl:{r:[.25,.4]},latpull:{r:[.5,.7]},seatedrow:{r:[.5,.65]},pushdown:{r:[.2,.3]},skull:{r:[.2,.3]},facepull:{r:[.2,.3]},
+  pullover:{r:[.2,.3]},calf:{r:[.3,.5]},shrug:{r:[.3,.4]},splitstat:{r:[.12,.2]},lunge:{r:[.12,.2]},dbrow:{r:[.25,.35]},
+  latraise:{a:[6,10]},reardelt:{a:[5,8]},cablefly:{a:[8,15]},pallof:{a:[8,15]},sled:{a:[40,80]}};
+const PHASE_LOAD={1:1,2:1.08,3:1.15,4:1.1,5:1.15};
 
 const PHASES=[
   {n:1,name:"Fondations",w:[1,12],color:"#8fb8de",focus:"Technique, tendons et capacité de travail",vest:"5–10 kg",rir:"2–3",cardio:"2 × 25–30 min de cardio doux",
@@ -1064,7 +1071,7 @@ const setsTxt=(sets,e)=>{ const ws=[...new Set(sets.map(x=>x.w))]; const reps=se
 function target(e){
   if(e.kind) return null;
   const lp=lastPerf(e.id), u=uWord(e);
-  if(!lp) return {w:null,r:e.hi,up:false,msg:e.load==="bw"?`Première fois : vise ${range(e)} propres.`:e.load==="lest"?`Première fois : commence sans gilet ou avec ${phaseOf(WEEK).vest.split("–")[0]} kg, technique stricte.`:`Première fois : choisis une charge que tu tiens ${e.hi} ${u} proprement.`};
+  if(!lp) return startLoad(e);
   const w=Math.max(...lp.sets.map(x=>x.w||0));
   const top=lp.sets.length>=e.sets&&lp.sets.every(x=>x.r>=e.hi);
   const last=setsTxt(lp.sets,e);
@@ -1076,6 +1083,20 @@ function target(e){
 }
 function planFor(date){ const k=isoDate(monday(date)), dow=date.getDay(), ov=(S.profile.plan||{})[k]||{}, def=S.profile.defMap||WEEKMAP;
   if(Object.prototype.hasOwnProperty.call(ov,dow)) return ov[dow]||null; return Object.prototype.hasOwnProperty.call(def,dow)?(def[dow]||null):null; }
+function startLoad(e){
+  const u=uWord(e), bw=+S.profile.bw||0, ph=phaseOf(WEEK), vest=parseFloat(ph.vest)||5, step=e.bar?2.5:(e.step||2.5), real=S.weights.length>0;
+  if(e.load==="bw") return {w:null,r:e.hi,up:false,msg:`Première fois : vise ${range(e)} propres, descente en 3 s.`};
+  if(e.load==="lest"){ const vestEx=["plankv","lungev","pushup"].includes(e.id);
+    return {w:vestEx?vest:0,r:e.hi,up:false,msg:vestEx?`Charge de départ : gilet à ${fmt(vest)} kg (phase ${ph.name}). Monte de 2,5 kg quand tu tiens le haut de la fourchette partout.`:`Charge de départ : sans lest. Ajoute le gilet (${ph.vest}) quand tu fais ${e.sets} × ${e.hi} stricts.`}; }
+  const base=START[e.id]||(e.custom&&START[origOf(e.id)]); 
+  if(!base||!bw) return {w:null,r:e.hi,up:false,msg:`Première fois : choisis une charge que tu tiens ${e.hi} ${u} proprement, avec 2 à 3 répétitions en réserve.`};
+  const f=PHASE_LOAD[ph.n]||1, per=e.unitW&&/haltère|main|côté/.test(e.unitW)?" par "+e.unitW.split("/ ")[1]:"";
+  let w, how;
+  if(base.a){ w=base.a[0]+(base.a[1]-base.a[0])*.3; how=`repère : ${base.a[0]}–${base.a[1]} kg`; }
+  else { w=bw*(base.r[0]+(base.r[1]-base.r[0])*.3)*f; how=`${fmt(base.r[0])} à ${fmt(base.r[1])} × ton poids de ${fmt(bw)} kg`; }
+  w=Math.max(e.bar||0,Math.round(w/step)*step);
+  return {w,r:e.hi,up:false,start:true,msg:`Charge de départ suggérée : ${fmt(w)} kg${per} (${how}${real?"":" ; enregistre une pesée pour affiner"}). Trop facile à la 1re série → +${fmt(step*2)} kg ; technique qui se dégrade → −10 %.`};
+}
 function todayId(){ return planFor(new Date()); }
 const sessionsOn=d=>S.sessions.filter(x=>sameDay(new Date(x.date),d));
 function weekRemaining(){ const done=new Set(weekSessions().map(x=>x.dayId)); return STRENGTH.filter(id=>!done.has(id)); }
