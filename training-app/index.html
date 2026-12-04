@@ -530,6 +530,9 @@ const LIB = {
   cardioB:{name:"Cardio ludique sans gilet",note:"~15 min",kind:"time",load:"none",pose:"walk",lo:15,hi:15,
     acts:["Vélo","Rameur","Natation","Corde à sauter"],
     tips:"Intensité modérée, pour le plaisir et la récupération.",muscles:"Cardio"},
+  cardioAM:{name:"Cardio doux du matin",note:"20–30 min · séance 2",kind:"time",load:"none",pose:"walk",lo:20,hi:30,
+    acts:["Marche inclinée","Vélo","Rameur","Natation"],
+    tips:"Intensité basse : respiration par le nez si possible. Au moins 6 h avant ou après ta séance de musculation.",muscles:"Cardio · Récupération"},
   cardio:{name:"Cardio doux ou ludique",note:"30–45 min · aucune course",kind:"time",load:"none",pose:"walk",lo:30,hi:45,
     acts:["Marche inclinée","Vélo","Natation","Rameur","Sport de raquette"],
     tips:"Aucune course à pied obligatoire. Choisis une activité qui ménage les articulations : tu dois pouvoir tenir une conversation.",muscles:"Cardio · Récupération"},
@@ -598,9 +601,13 @@ const PLAN={
         blocks:[[s("rdldb","main")],[s("splitstat","acc"),s("calf","iso",{lo:12,hi:20})],[s("farmer","carry",{lo:30,hi:30}),s("sled","carry",{lo:20,hi:20})]]}
   },
   cd:{title:"Cardio doux",sub:"Ludique · sans course",pose:"walk",recovery:true,obj:"30 à 45 min d'activité douce ou ludique pour l'endurance et la récupération, sans course à pied.",
-      blocks:[[s("cardio","cardio")]]}
+      blocks:[[s("cardio","cardio")]]},
+  s2:{title:"Pump express",sub:"Séance 2 · 15–20 min",pose:"latraise",extra:true,obj:"Congestion légère sur ce qui récupère vite : épaules, bras, mollets, abdos. Commence par 2 min de cercles de bras. Jamais à l'échec.",
+      blocks:[[s("latraise","pump"),s("reardelt","pump")],[s("curl","pump"),s("pushdown","pump")],[s("calf","pump"),s("legraise","pump",{lo:10,hi:15})]]},
+  s2c:{title:"Cardio du matin",sub:"Séance 2 · 20–30 min",pose:"walk",recovery:true,extra:true,obj:"Cardio doux à jeun ou après un petit-déjeuner léger : endurance et récupération sans entamer ta force du soir.",
+      blocks:[[s("cardioAM","cardio")]]}
 };
-const ORDER=["j1","j2","j3","j4","cd"];
+const ORDER=["j1","j2","j3","j4","cd"], EXTRA=["s2","s2c"];
 const NUM={j1:1,j2:2,j3:3,j4:4};
 const SHORT={j1:"Dos Pecs",j2:"Trap Bar",j3:"Épaules Bras",j4:"Transport",cd:"Cardio"};
 const WEEKMAP={1:"j1",2:"j2",3:"cd",4:"j3",5:"j4",6:"cd"};
@@ -982,7 +989,7 @@ function streakWeeks(){ let n=0; const m=monday(); for(let i=1;i<60;i++){ const 
 
 /* Construit le programme de la semaine selon la phase, le mode et les remplacements */
 function presc(slot,w,mode){
-  const ph=phaseOf(w).p[slot.role];
+  const ph=slot.role==="pump"?{sets:2,lo:15,hi:20,rest:30}:phaseOf(w).p[slot.role];
   if(!ph) return {};
   const out={...ph,...slot.o};
   if(mode==="B"&&slot.role==="main") out.sets=Math.max(3,out.sets-1);
@@ -996,10 +1003,10 @@ function rebuild(){
   const def={sets:3,lo:8,hi:12,rest:60};
   for(const k in LIB) EX[k]={...def,...LIB[k]};
   for(const k in cu) EX[k]={...def,...cu[k],id:k,custom:true};
-  DAYS=ORDER.map(id=>{
-    const src=id==="cd"?PLAN.cd:PLAN[MODE][id];
+  DAYS=ORDER.concat(EXTRA).map(id=>{
+    const src=PLAN[MODE][id]||PLAN[id];
     const blocks=src.blocks.map(b=>b.map(sl=>{ const real=sw[sl.id]&&EX[sw[sl.id]]?sw[sl.id]:sl.id; EX[real]={...EX[real],...presc(sl,WEEK,MODE),role:sl.role}; return real; }));
-    const d={id,n:NUM[id]||0,title:src.title,sub:src.sub,pose:src.pose,warm:src.warm,recovery:!!src.recovery,obj:src.obj,blocks,base:src.blocks.map(b=>b.map(x=>x.id))};
+    const d={id,n:NUM[id]||0,title:src.title,sub:src.sub,pose:src.pose,warm:src.warm,recovery:!!src.recovery,extra:!!src.extra,obj:src.obj,blocks,base:src.blocks.map(b=>b.map(x=>x.id))};
     d.ex=(d.warm?[d.warm]:[]).concat(...blocks);
     return d;
   });
@@ -1137,7 +1144,7 @@ function renderDaySheet(dateStr){
   const opts=ORDER.map(k=>`<button class="${id===k?"on":""}" data-a="assign" data-v="${k}">${k==="cd"?"Cardio":"J"+NUM[k]}<small>${SHORT[k]}</small></button>`).join("")+`<button class="${!id?"on":""}" data-a="assign" data-v="">Repos<small>—</small></button>`;
   const rem=weekRemaining();
   modal(`<div class="eyebrow">${sameDay(d,now)?"Aujourd'hui":future?"À venir":"Passé"}</div><h2>${(t=>t.charAt(0).toUpperCase()+t.slice(1))(frDate(d))}</h2>
-    ${done.length?`<div class="card" style="padding:4px 16px;border-radius:var(--r-lg)">${done.map(x=>{ const dy=DAY[x.dayId]; return `<div class="sumrow"><span><strong>${dy?(dy.recovery?"":"J"+dy.n+" · ")+dy.title:"Séance"}</strong><br><span class="muted" style="font-size:12.5px">${x.manual?"Validée sans chrono":mmss(x.dur||0)+" · "+(x.sets||0)+" séries"}</span></span><span class="r">${x.manual?`<button class="badge" data-a="unvalidate" data-id="${x.id}">Annuler</button>`:`<span class="up">✓ Faite</span>`}</span></div>`; }).join("")}</div>`:""}
+    ${done.length?`<div class="card" style="padding:4px 16px;border-radius:var(--r-lg)">${done.map(x=>{ const dy=DAY[x.dayId]; return `<div class="sumrow"><span><strong>${dy?(dy.n?"J"+dy.n+" · ":"")+dy.title:"Séance"}</strong><br><span class="muted" style="font-size:12.5px">${x.manual?"Validée sans chrono":mmss(x.dur||0)+" · "+(x.sets||0)+" séries"}</span></span><span class="r">${x.manual?`<button class="badge" data-a="unvalidate" data-id="${x.id}">Annuler</button>`:`<span class="up">✓ Faite</span>`}</span></div>`; }).join("")}</div>`:""}
     <div class="q"><b>Séance prévue ce jour-là</b><div class="dayopts">${opts}</div></div>
     <button class="chip" data-a="assign-all" ${id===undefined?"disabled":""} style="align-self:flex-start">${IC.repeat} Garder ce choix tous les ${DOWFULL[d.getDay()]}s</button>
     ${rem.length?`<p class="muted" style="font-size:13px">Reste à faire cette semaine : <strong style="color:var(--ink)">${rem.map(k=>"J"+NUM[k]+" "+SHORT[k]).join(" · ")}</strong></p>`:`<p class="up" style="font-size:13px;font-weight:600">Les 4 séances de la semaine sont faites ✓</p>`}
@@ -1217,7 +1224,7 @@ function viewHome(){
     : `<button class="tile card light" data-a="start" data-day="cd"><span class="ico">${IC.wave}</span><span class="plus">${IC.plus}</span><h3>Cardio doux</h3><p>Vélo, natation, rameur, marche inclinée. Aucune course.</p></button>`;
   let strip="";
   const m=monday();
-  for(let i=0;i<7;i++){ const d=new Date(m); d.setDate(m.getDate()+i); const id=planFor(d); const dn=sessionsOn(d); const done=dn.length>0; const tag=done?(dn.map(x=>x.dayId==="cd"?"✦":"J"+(NUM[x.dayId]||"?")).join("+")):(id?(id==="cd"?"✦":"J"+NUM[id]):"—");
+  for(let i=0;i<7;i++){ const d=new Date(m); d.setDate(m.getDate()+i); const id=planFor(d); const dn=sessionsOn(d); const done=dn.length>0; const tag=done?(dn.map(x=>x.dayId==="cd"?"✦":NUM[x.dayId]?"J"+NUM[x.dayId]:"+").join("+")):(id?(id==="cd"?"✦":"J"+NUM[id]):"—");
     strip+=`<button class="wd ${id||done?"":"rest"} ${done?"done":""} ${sameDay(d,now)?"today":""}" data-a="daysheet" data-date="${isoDate(d)}" aria-label="${DOWFULL[d.getDay()]} ${d.getDate()} : ${done?"faite":id?"séance prévue":"repos"}"><small>${DOW[d.getDay()]}</small><b class="num">${d.getDate()}</b><em>${tag}</em><i></i></button>`; }
   const list=ORDER.map(id=>{ const d=DAY[id], done=doneIds.has(id);
     return `<a class="card day" href="#${id}"><div class="thumb">${fig(d.pose)}</div>
@@ -1250,6 +1257,11 @@ function viewHome(){
     <div class="week">${strip}</div>
     <div class="sec-h"><h2>Toutes les séances</h2></div>
     <div class="days">${list}</div>
+    <div class="sec-h"><h2>Séance 2</h2><span class="muted">optionnelle</span></div>
+    <div class="days">${EXTRA.map(id=>{ const d=DAY[id], doneT=S.sessions.some(x=>x.dayId===id&&sameDay(new Date(x.date),now)); return `<div class="card day"><div class="thumb">${fig(d.pose)}</div>
+      <a href="#${id}" style="min-width:0;text-decoration:none"><div class="d-n">${id==="s2"?"2 fois max / semaine":"Le matin"}</div><h4>${d.title}</h4><div class="d-m">${d.sub.replace("Séance 2 · ","")}${id==="s2"?" · épaules, bras, mollets, abdos":" · vélo, rameur, marche"}</div></a>
+      ${doneT?`<span class="check">${IC.check}</span>`:`<button class="ib" style="background:var(--ink);color:#fffdf6;width:42px;height:42px" data-a="start" data-day="${id}" aria-label="Démarrer ${d.title}">${IC.play}</button>`}</div>`; }).join("")}</div>
+    <p class="muted" style="font-size:12.5px;margin-top:-4px">À au moins 6 h de ta séance principale. Le pump : jamais la veille d'une séance lourde du haut du corps, et jamais à l'échec. Si ta séance principale baisse, supprime d'abord la séance 2.</p>
   </div>`;
 }
 
@@ -1293,9 +1305,9 @@ function viewDay(d){
   return `<div class="wrap stack" style="padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))">
     <a class="back" href="#semaine">${IC.left} Accueil</a>
     ${dayPicker(d.id,true)}
-    ${d.recovery?"":modeSwitch()}
+    ${d.recovery||d.extra?"":modeSwitch()}
     <header class="dhead">
-      <div class="eyebrow">${d.recovery?"Mercredi & samedi":"Jour "+d.n} · semaine ${WEEK}${d.id===todayId()?" · aujourd'hui":""}</div>
+      <div class="eyebrow">${d.extra?"Séance 2 · optionnelle":d.recovery?"Mercredi & samedi":"Jour "+d.n} · semaine ${WEEK}${d.id===todayId()?" · aujourd'hui":""}</div>
       <h1 style="margin-top:8px">${d.title}</h1>
       <div style="font-family:var(--f-display);font-weight:700;font-size:16px;margin-top:6px"><span class="hl">${d.sub}</span></div>
       <p>${d.obj}</p>
@@ -1354,7 +1366,7 @@ function viewProgress(){
   const recHtml=recs.length?recs.map(({e,b,l})=>`<div class="rec"><div class="nm">${e.name}</div><div class="bv num">${fmt(b.w)}<small style="font-size:12px;color:var(--muted);font-family:var(--f-body)"> kg × ${b.r}</small></div><div class="ls">Dernière : ${setsTxt(l.sets,e)}</div><div class="ls" style="text-align:right">${e.load==="lest"?"lest":""}</div></div>`).join(""):`<div class="empty"><b>Aucun record pour l'instant</b>Tes meilleures charges par exercice s'afficheront ici.</div>`;
   const hist=ss.slice().reverse().slice(0,30).map(x=>{ const d=new Date(x.date), dy=DAY[x.dayId];
     return `<div class="hist"><div class="dt"><b class="num">${d.getDate()}</b><small>${d.toLocaleDateString("fr-FR",{month:"short"})}</small></div>
-      <div style="min-width:0"><div style="font-weight:600">${dy?(dy.recovery?"":"J"+dy.n+" · ")+dy.title:"Séance"}${x.mode?` <span class="muted" style="font-weight:500">· ${x.mode==="A"?"gilet":"sans gilet"}</span>`:""}</div><div class="muted num" style="font-size:12.5px">${mmss(x.dur||0)} · ${x.sets||0} séries${x.tonnage?" · "+fmt(x.tonnage)+" kg":""}${x.activity?" · "+x.activity:""}${x.manual?" · validée sans chrono":""}</div></div>
+      <div style="min-width:0"><div style="font-weight:600">${dy?(dy.n?"J"+dy.n+" · ":"")+dy.title:"Séance"}${x.mode&&dy&&dy.n?` <span class="muted" style="font-weight:500">· ${x.mode==="A"?"gilet":"sans gilet"}</span>`:""}</div><div class="muted num" style="font-size:12.5px">${mmss(x.dur||0)} · ${x.sets||0} séries${x.tonnage?" · "+fmt(x.tonnage)+" kg":""}${x.activity?" · "+x.activity:""}${x.manual?" · validée sans chrono":""}</div></div>
       <button class="del" data-a="del" data-list="sessions" data-id="${x.id}">Supprimer</button></div>`; }).join("");
   return `<div class="wrap stack">
     <header class="hdr"><div><div class="logo">magav<span class="spark">${SPARK}</span></div><h1 style="margin-top:18px">Tes <span class="hl">progrès</span></h1></div><div style="padding-top:6px">${syncBadge()}</div></header>
@@ -1480,7 +1492,7 @@ function renderWorkout(){
   el.innerHTML=`
     <div class="wk-top">
       <button class="ib" data-a="wk-close" aria-label="Quitter la séance">${IC.x}</button>
-      <div class="wk-clock"><b class="num" data-clock="elapsed">${mmss((Date.now()-W.start)/1000)}</b><small>${d.recovery?d.title:"J"+d.n+" · "+(W.mode==="A"?"avec gilet":"sans gilet")}</small></div>
+      <div class="wk-clock"><b class="num" data-clock="elapsed">${mmss((Date.now()-W.start)/1000)}</b><small>${!d.n?d.title:"J"+d.n+" · "+(W.mode==="A"?"avec gilet":"sans gilet")}</small></div>
       <button class="ib" data-a="sound" aria-label="Son">${S.profile.sound?IC.vol:IC.mute}</button>
     </div>
     <div class="wk-prog">${prog}</div>
